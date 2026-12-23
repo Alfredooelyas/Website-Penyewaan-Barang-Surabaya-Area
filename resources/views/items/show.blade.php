@@ -50,6 +50,7 @@
                 </div>
             @endif
 
+
             @auth
                 @if($item->user_id !== auth()->id())
 
@@ -102,6 +103,79 @@
     <a href="{{ route('items.index') }}" class="btn btn-secondary mt-4">
         Kembali
     </a>
+
+    @auth
+
+    @if($item->user_id !== auth()->id())
+
+        <hr>
+
+        <h5>Ajukan Penyewaan</h5>
+
+        <form method="POST"
+              action="{{ route('rentals.store', $item) }}">
+
+            @csrf
+
+            <div class="mb-3">
+
+                <label class="form-label">
+                    Tanggal Mulai
+                </label>
+
+                <input type="date"
+                       name="start_date"
+                       class="form-control"
+                       min="{{ today()->format('Y-m-d') }}"
+                       value="{{ old('start_date') }}"
+                       required>
+
+                @error('start_date')
+                    <div class="text-danger">
+                        {{ $message }}
+                    </div>
+                @enderror
+
+            </div>
+
+            <div class="mb-3">
+
+                <label class="form-label">
+                    Tanggal Selesai
+                </label>
+
+                <input type="date"
+                       name="end_date"
+                       class="form-control"
+                       min="{{ today()->format('Y-m-d') }}"
+                       value="{{ old('end_date') }}"
+                       required>
+
+                @error('end_date')
+                    <div class="text-danger">
+                        {{ $message }}
+                    </div>
+                @enderror
+
+            </div>
+
+            <button type="submit"
+                    class="btn btn-success">
+                Ajukan Sewa
+            </button>
+
+        </form>
+
+    @endif
+
+@else
+
+    <a href="{{ route('login') }}"
+       class="btn btn-success">
+        Login untuk Menyewa
+    </a>
+
+@endauth
 
 </div>
 @endsection

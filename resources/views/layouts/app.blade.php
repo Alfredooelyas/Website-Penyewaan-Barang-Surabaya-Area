@@ -34,7 +34,21 @@
                 data-bs-target="#menu">
 
             <span class="navbar-toggler-icon"></span>
+        @auth
 
+    <li class="nav-item">
+        <a class="nav-link" href="{{ route('rentals.index') }}">
+            Sewa Saya
+        </a>
+    </li>
+
+    <li class="nav-item">
+        <a class="nav-link" href="{{ route('rentals.incoming') }}">
+            Permintaan Masuk
+        </a>
+    </li>
+
+@endauth
         </button>
 
         <div id="menu" class="collapse navbar-collapse">

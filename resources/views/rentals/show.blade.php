@@ -112,6 +112,135 @@
 
             @endforeach
 
+{{-- Form upload bukti pembayaran --}}
+@if(
+    auth()->id() == $rental->renter_id
+    && $rental->status === 'approved'
+)
+
+    <div class="card mt-3">
+        <div class="card-body">
+
+            <h5>Upload Bukti Pembayaran</h5>
+
+            <form
+                method="POST"
+                action="{{ route('payments.store', $rental) }}"
+                enctype="multipart/form-data"
+            >
+                @csrf
+
+                <label class="form-label">
+                    Pilih Bukti Transfer
+                </label>
+
+                <input
+                    type="file"
+                    name="proof"
+                    class="form-control mb-3"
+                    accept=".jpg,.jpeg,.png,.pdf"
+                    required
+                >
+
+                <button class="btn btn-primary">
+                    Kirim Bukti Pembayaran
+                </button>
+
+            </form>
+
+        </div>
+    </div>
+
+@endif
+
+
+{{-- Informasi pembayaran --}}
+@if($rental->payment)
+
+    <div class="card mt-3">
+        <div class="card-body">
+
+            <h5>Informasi Pembayaran</h5>
+
+            <p>
+                Status:
+                {{ $rental->payment->status }}
+            </p>
+
+            <a
+                href="{{ route('payments.download', $rental) }}"
+                class="btn btn-secondary"
+            >
+                Unduh Bukti Pembayaran
+            </a>
+
+            {{-- Verifikasi oleh pemilik --}}
+            @if(
+                auth()->id() == $rental->item->user_id
+                && $rental->status === 'approved'
+                && $rental->payment->status === 'pending'
+            )
+
+                <hr>
+
+                <form
+                    method="POST"
+                    action="{{ route(
+                        'payments.verify',
+                        [$rental, 'verified']
+                    ) }}"
+                    class="mb-2"
+                >
+                    @csrf
+                    @method('PATCH')
+
+                    <button class="btn btn-success">
+                        Terima Pembayaran
+                    </button>
+                </form>
+
+                <form
+                    method="POST"
+                    action="{{ route(
+                        'payments.verify',
+                        [$rental, 'rejected']
+                    ) }}"
+                >
+                    @csrf
+                    @method('PATCH')
+
+                    <button class="btn btn-danger">
+                        Tolak Pembayaran
+                    </button>
+                </form>
+
+            @endif
+
+        </div>
+    </div>
+
+@endif
+
+
+{{-- Download invoice --}}
+@if(
+    in_array($rental->status, [
+        'paid',
+        'ongoing',
+        'returned'
+    ])
+)
+
+    <a
+        href="{{ route('rentals.invoice', $rental) }}"
+        class="btn btn-dark mt-3"
+    >
+        Download Invoice PDF
+    </a>
+
+@endif
+
+
             <a href="{{ route('rentals.index') }}"
                class="btn btn-secondary mb-2">
                 Kembali

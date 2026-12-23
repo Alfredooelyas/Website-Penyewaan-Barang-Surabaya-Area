@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use Barryvdh\DomPDF\Facade\Pdf;
 use App\Models\Item;
 use App\Models\Rental;
 use Carbon\Carbon;
@@ -188,5 +189,25 @@ class RentalController extends Controller
             403
         );
     }
+
+public function invoice(Rental $rental)
+{
+    $this->participantOnly($rental);
+
+    abort_unless(
+        in_array($rental->status, [
+            'paid',
+            'ongoing',
+            'returned'
+        ]),
+        403
+    );
+
+    return Pdf::loadView(
+        'pdf.invoice',
+        compact('rental')
+    )->download("invoice-{$rental->id}.pdf");
+}
+
 }
 

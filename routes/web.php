@@ -1,12 +1,14 @@
-
 <?php
 
+use App\Http\Controllers\PaymentController;
+use App\Http\Controllers\RentalController;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Auth;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ItemController;
 use App\Http\Controllers\CategoryController;
-use App\Http\Controllers\RentalController;
+
+
 
 // Halaman utama
 Route::get('/', function () {
@@ -90,7 +92,28 @@ Route::patch('/rentals/{rental}/{action}', [RentalController::class, 'transition
         'return'
     ])
     ->name('rentals.transition');
+     Route::post(
+        '/rentals/{rental}/payment',
+        [PaymentController::class, 'store']
+    )->name('payments.store');
 
+    // Download bukti pembayaran
+    Route::get(
+        '/rentals/{rental}/payment/download',
+        [PaymentController::class, 'download']
+    )->name('payments.download');
+
+    // Verifikasi pembayaran
+    Route::patch(
+        '/rentals/{rental}/payment/{decision}',
+        [PaymentController::class, 'verify']
+    )->name('payments.verify');
+
+    // Download invoice PDF
+    Route::get(
+        '/rentals/{rental}/invoice',
+        [RentalController::class, 'invoice']
+    )->name('rentals.invoice');
 });
 
 // Detail barang diletakkan setelah route create

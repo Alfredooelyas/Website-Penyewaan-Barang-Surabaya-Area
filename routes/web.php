@@ -6,6 +6,7 @@ use Illuminate\Support\Facades\Auth;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ItemController;
 use App\Http\Controllers\CategoryController;
+use App\Http\Controllers\RentalController;
 
 // Halaman utama
 Route::get('/', function () {
@@ -60,6 +61,35 @@ Route::middleware('auth')->group(function () {
 
     Route::delete('/categories/{category}', [CategoryController::class, 'destroy'])
         ->name('categories.destroy');
+
+// ROUTE PENYEWAAN
+
+// Daftar penyewaan saya
+Route::get('/rentals', [RentalController::class, 'index'])
+    ->name('rentals.index');
+
+// Permintaan masuk untuk pemilik
+Route::get('/rentals/incoming', [RentalController::class, 'incoming'])
+    ->name('rentals.incoming');
+
+// Mengajukan sewa barang
+Route::post('/items/{item}/rentals', [RentalController::class, 'store'])
+    ->name('rentals.store');
+
+// Detail penyewaan
+Route::get('/rentals/{rental}', [RentalController::class, 'show'])
+    ->name('rentals.show');
+
+// Perubahan status penyewaan
+Route::patch('/rentals/{rental}/{action}', [RentalController::class, 'transition'])
+    ->whereIn('action', [
+        'approve',
+        'reject',
+        'cancel',
+        'handover',
+        'return'
+    ])
+    ->name('rentals.transition');
 
 });
 

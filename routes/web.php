@@ -7,7 +7,7 @@ use Illuminate\Support\Facades\Auth;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ItemController;
 use App\Http\Controllers\CategoryController;
-
+use App\Http\Controllers\AdminController;
 
 
 // Halaman utama
@@ -127,3 +127,14 @@ Route::get('/home', [
     App\Http\Controllers\HomeController::class,
     'index'
 ])->name('home');
+
+// Dashboard Admin
+Route::middleware(['auth', 'admin'])->group(function () {
+
+    Route::get('/admin', [AdminController::class, 'dashboard'])
+        ->name('admin.dashboard');
+
+    Route::get('/admin/export', [AdminController::class, 'export'])
+        ->name('admin.export');
+
+});

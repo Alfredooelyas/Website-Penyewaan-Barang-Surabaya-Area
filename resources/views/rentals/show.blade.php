@@ -1,254 +1,336 @@
-
 @extends('layouts.app')
 
 @section('content')
 
-<div class="container">
+<div class="container py-4">
 
-    <div class="card shadow-sm">
+    {{-- Header --}}
+    <div class="mb-4">
+        <a href="{{ route('rentals.index') }}"
+           class="text-decoration-none text-success">
+            ← Kembali ke Daftar Penyewaan
+        </a>
 
-        <div class="card-header bg-success text-white">
-            <h4>Detail Penyewaan #{{ $rental->id }}</h4>
-        </div>
+        <h3 class="fw-bold mt-3">Detail Penyewaan</h3>
+        <p class="text-muted">
+            Informasi lengkap transaksi penyewaan barang.
+        </p>
+    </div>
 
-        <div class="card-body">
+    @php
+        $isOwner = $rental->item->user_id == auth()->id();
+        $isRenter = $rental->renter_id == auth()->id();
 
-            <h5>Informasi Barang</h5>
+        $statusColors = [
+            'pending' => 'warning',
+            'approved' => 'info',
+            'rejected' => 'danger',
+            'paid' => 'success',
+            'ongoing' => 'primary',
+            'returned' => 'secondary',
+            'cancelled' => 'dark',
+        ];
 
-            <p>
-                <strong>Nama Barang:</strong>
-                {{ $rental->item->name }}
-            </p>
+        $statusColor = $statusColors[$rental->status] ?? 'secondary';
 
-            <p>
-                <strong>Pemilik:</strong>
-                {{ $rental->item->owner->name }}
-            </p>
+        $actions = [];
 
-            <hr>
+        if ($isOwner && $rental->status === 'pending') {
+            $actions = [
+                'approve' => 'Setujui Penyewaan',
+                'reject' => 'Tolak Penyewaan'
+            ];
+        }
 
-            <h5>Informasi Penyewaan</h5>
+        if ($isOwner && $rental->status === 'paid') {
+            $actions = [
+                'handover' => 'Konfirmasi Barang Diserahkan'
+            ];
+        }
 
-            <p>
-                <strong>Nama Penyewa:</strong>
-                {{ $rental->renter->name }}
-            </p>
+        if ($isOwner && $rental->status === 'ongoing') {
+            $actions = [
+                'return' => 'Konfirmasi Barang Dikembalikan'
+            ];
+        }
 
-            <p>
-                <strong>Tanggal Mulai:</strong>
-                {{ $rental->start_date->format('d/m/Y') }}
-            </p>
+        if ($isRenter && in_array($rental->status, ['pending', 'approved'])) {
+            $actions = [
+                'cancel' => 'Batalkan Penyewaan'
+            ];
+        }
+    @endphp
 
-            <p>
-                <strong>Tanggal Selesai:</strong>
-                {{ $rental->end_date->format('d/m/Y') }}
-            </p>
+    {{-- Status Penyewaan --}}
+    <div class="card border-0 shadow-sm mb-4">
+        <div class="card-body p-4 d-flex justify-content-between align-items-center flex-wrap gap-3">
 
-            <p>
-                <strong>Total Harga:</strong>
-                Rp{{ number_format($rental->total_price, 0, ',', '.') }}
-            </p>
+            <div>
+                <small class="text-muted">Kode Penyewaan</small>
+                <h5 class="fw-bold mb-0">#{{ $rental->id }}</h5>
+            </div>
 
-            <p>
-                <strong>Status:</strong>
-                <span class="badge bg-secondary">
+            <div>
+                <small class="text-muted d-block mb-1">Status Penyewaan</small>
+                <span class="badge bg-{{ $statusColor }} px-3 py-2">
                     {{ ucfirst($rental->status) }}
                 </span>
-            </p>
+            </div>
+
+        </div>
+    </div>
+
+    {{-- Informasi Barang --}}
+    <div class="card border-0 shadow-sm mb-4">
+        <div class="card-body p-4">
+
+            <h5 class="fw-bold mb-3">Informasi Barang</h5>
+
+            <div class="row align-items-center g-3">
+
+                <div class="col-md-4">
+                    @if($rental->item->photo)
+                        <img
+                            src="{{ asset('storage/'.$rental->item->photo) }}"
+                            class="img-fluid rounded"
+                            style="width:100%; height:220px; object-fit:cover;"
+                            alt="{{ $rental->item->name }}"
+                        >
+                    @else
+                        <div class="bg-light rounded d-flex align-items-center justify-content-center"
+                             style="height:220px;">
+                            <span class="text-muted">Tidak ada foto barang</span>
+                        </div>
+                    @endif
+                </div>
+
+                <div class="col-md-8">
+                    <h5 class="fw-bold">{{ $rental->item->name }}</h5>
+
+                    <p class="text-muted mb-2">
+                        Pemilik: {{ $rental->item->owner->name }}
+                    </p>
+
+                    <p class="text-success fw-bold mb-0">
+                        Rp{{ number_format($rental->item->price_per_day, 0, ',', '.') }}
+                        / hari
+                    </p>
+                </div>
+
+            </div>
+
+        </div>
+    </div>
+
+    {{-- Informasi Penyewaan --}}
+    <div class="card border-0 shadow-sm mb-4">
+        <div class="card-body p-4">
+
+            <h5 class="fw-bold mb-3">Informasi Penyewaan</h5>
+
+            <div class="row g-3">
+
+                <div class="col-md-6">
+                    <small class="text-muted">Nama Penyewa</small>
+                    <p class="fw-semibold">{{ $rental->renter->name }}</p>
+                </div>
+
+                <div class="col-md-6">
+                    <small class="text-muted">Nama Pemilik</small>
+                    <p class="fw-semibold">{{ $rental->item->owner->name }}</p>
+                </div>
+
+                <div class="col-md-6">
+                    <small class="text-muted">Tanggal Mulai</small>
+                    <p class="fw-semibold">
+                        {{ $rental->start_date->format('d/m/Y') }}
+                    </p>
+                </div>
+
+                <div class="col-md-6">
+                    <small class="text-muted">Tanggal Selesai</small>
+                    <p class="fw-semibold">
+                        {{ $rental->end_date->format('d/m/Y') }}
+                    </p>
+                </div>
+
+            </div>
 
             <hr>
 
-            @php
-                $isOwner = $rental->item->user_id === auth()->id();
-                $isRenter = $rental->renter_id === auth()->id();
+            <div class="d-flex justify-content-between align-items-center">
+                <span class="fw-semibold">Total Harga</span>
+                <h5 class="text-success fw-bold mb-0">
+                    Rp{{ number_format($rental->total_price, 0, ',', '.') }}
+                </h5>
+            </div>
 
-                $actions = [];
+        </div>
+    </div>
 
-                if ($isOwner && $rental->status === 'pending') {
-                    $actions = [
-                        'approve' => 'Setujui Penyewaan',
-                        'reject' => 'Tolak Penyewaan'
-                    ];
-                }
+    {{-- Aksi Penyewaan --}}
+    @if(count($actions) > 0)
+        <div class="card border-0 shadow-sm mb-4">
+            <div class="card-body p-4">
 
-                if ($isOwner && $rental->status === 'paid') {
-                    $actions = [
-                        'handover' => 'Konfirmasi Barang Diserahkan'
-                    ];
-                }
+                <h5 class="fw-bold mb-3">Aksi Penyewaan</h5>
 
-                if ($isOwner && $rental->status === 'ongoing') {
-                    $actions = [
-                        'return' => 'Konfirmasi Barang Dikembalikan'
-                    ];
-                }
+                @foreach($actions as $action => $label)
 
-                if (
-                    $isRenter &&
-                    in_array($rental->status, ['pending', 'approved'])
-                ) {
-                    $actions = [
-                        'cancel' => 'Batalkan Penyewaan'
-                    ];
-                }
-            @endphp
+                    <form method="POST"
+                          action="{{ route('rentals.transition', [$rental, $action]) }}"
+                          class="d-inline"
+                          onsubmit="return confirm('{{ $label }}?')">
 
-            @foreach($actions as $action => $label)
+                        @csrf
+                        @method('PATCH')
+
+                        <button type="submit"
+                                class="btn {{ $action === 'reject' || $action === 'cancel' ? 'btn-outline-danger' : 'btn-success' }} mb-2">
+                            {{ $label }}
+                        </button>
+
+                    </form>
+
+                @endforeach
+
+            </div>
+        </div>
+    @endif
+
+    {{-- Upload Bukti Pembayaran --}}
+    @if($isRenter && $rental->status === 'approved')
+
+        <div class="card border-0 shadow-sm mb-4">
+            <div class="card-body p-4">
+
+                <h5 class="fw-bold mb-3">Pembayaran</h5>
+
+                <p class="text-muted">
+                    Silakan upload bukti pembayaran agar dapat diverifikasi oleh pemilik barang.
+                </p>
 
                 <form method="POST"
-                      action="{{ route('rentals.transition', [$rental, $action]) }}"
-                      class="d-inline"
-                      onsubmit="return confirm('{{ $label }}?')">
+                      action="{{ route('payments.store', $rental) }}"
+                      enctype="multipart/form-data">
 
                     @csrf
-                    @method('PATCH')
 
-                    <button type="submit"
-                            class="btn btn-success mb-2">
-                        {{ $label }}
+                    <label class="form-label fw-semibold">
+                        Bukti Transfer
+                    </label>
+
+                    <input type="file"
+                           name="proof"
+                           class="form-control mb-3"
+                           accept=".jpg,.jpeg,.png,.pdf"
+                           required>
+
+                    @error('proof')
+                        <small class="text-danger">{{ $message }}</small>
+                    @enderror
+
+                    <button type="submit" class="btn btn-success">
+                        Kirim Bukti Pembayaran
                     </button>
 
                 </form>
 
-            @endforeach
-
-{{-- Form upload bukti pembayaran --}}
-@if(
-    auth()->id() == $rental->renter_id
-    && $rental->status === 'approved'
-)
-
-    <div class="card mt-3">
-        <div class="card-body">
-
-            <h5>Upload Bukti Pembayaran</h5>
-
-            <form
-                method="POST"
-                action="{{ route('payments.store', $rental) }}"
-                enctype="multipart/form-data"
-            >
-                @csrf
-
-                <label class="form-label">
-                    Pilih Bukti Transfer
-                </label>
-
-                <input
-                    type="file"
-                    name="proof"
-                    class="form-control mb-3"
-                    accept=".jpg,.jpeg,.png,.pdf"
-                    required
-                >
-
-                <button class="btn btn-primary">
-                    Kirim Bukti Pembayaran
-                </button>
-
-            </form>
-
-        </div>
-    </div>
-
-@endif
-
-
-{{-- Informasi pembayaran --}}
-@if($rental->payment)
-
-    <div class="card mt-3">
-        <div class="card-body">
-
-            <h5>Informasi Pembayaran</h5>
-
-            <p>
-                Status:
-                {{ $rental->payment->status }}
-            </p>
-
-            <a
-                href="{{ route('payments.download', $rental) }}"
-                class="btn btn-secondary"
-            >
-                Unduh Bukti Pembayaran
-            </a>
-
-            {{-- Verifikasi oleh pemilik --}}
-            @if(
-                auth()->id() == $rental->item->user_id
-                && $rental->status === 'approved'
-                && $rental->payment->status === 'pending'
-            )
-
-                <hr>
-
-                <form
-                    method="POST"
-                    action="{{ route(
-                        'payments.verify',
-                        [$rental, 'verified']
-                    ) }}"
-                    class="mb-2"
-                >
-                    @csrf
-                    @method('PATCH')
-
-                    <button class="btn btn-success">
-                        Terima Pembayaran
-                    </button>
-                </form>
-
-                <form
-                    method="POST"
-                    action="{{ route(
-                        'payments.verify',
-                        [$rental, 'rejected']
-                    ) }}"
-                >
-                    @csrf
-                    @method('PATCH')
-
-                    <button class="btn btn-danger">
-                        Tolak Pembayaran
-                    </button>
-                </form>
-
-            @endif
-
-        </div>
-    </div>
-
-@endif
-
-
-{{-- Download invoice --}}
-@if(
-    in_array($rental->status, [
-        'paid',
-        'ongoing',
-        'returned'
-    ])
-)
-
-    <a
-        href="{{ route('rentals.invoice', $rental) }}"
-        class="btn btn-dark mt-3"
-    >
-        Download Invoice PDF
-    </a>
-
-@endif
-
-
-            <a href="{{ route('rentals.index') }}"
-               class="btn btn-secondary mb-2">
-                Kembali
-            </a>
-
+            </div>
         </div>
 
-    </div>
+    @endif
+
+    {{-- Informasi Pembayaran --}}
+    @if($rental->payment)
+
+        <div class="card border-0 shadow-sm mb-4">
+            <div class="card-body p-4">
+
+                <h5 class="fw-bold mb-3">Informasi Pembayaran</h5>
+
+                <p>
+                    <strong>Jumlah Pembayaran:</strong>
+                    Rp{{ number_format($rental->payment->amount, 0, ',', '.') }}
+                </p>
+
+                <p>
+                    <strong>Status Pembayaran:</strong>
+                    <span class="badge bg-secondary">
+                        {{ ucfirst($rental->payment->status) }}
+                    </span>
+                </p>
+
+                <a href="{{ route('payments.download', $rental) }}"
+                   class="btn btn-outline-secondary mb-3">
+                    Unduh Bukti Pembayaran
+                </a>
+
+                {{-- Verifikasi Pembayaran --}}
+                @if(
+                    $isOwner &&
+                    $rental->status === 'approved' &&
+                    $rental->payment->status === 'pending'
+                )
+
+                    <hr>
+
+                    <h6 class="fw-bold">Verifikasi Pembayaran</h6>
+
+                    <form method="POST"
+                          action="{{ route('payments.verify', [$rental, 'verified']) }}"
+                          class="d-inline">
+
+                        @csrf
+                        @method('PATCH')
+
+                        <button class="btn btn-success mb-2">
+                            Terima Pembayaran
+                        </button>
+
+                    </form>
+
+                    <form method="POST"
+                          action="{{ route('payments.verify', [$rental, 'rejected']) }}"
+                          class="d-inline">
+
+                        @csrf
+                        @method('PATCH')
+
+                        <button class="btn btn-outline-danger mb-2">
+                            Tolak Pembayaran
+                        </button>
+
+                    </form>
+
+                @endif
+
+            </div>
+        </div>
+
+    @endif
+
+    {{-- Download Invoice --}}
+    @if(in_array($rental->status, ['paid', 'ongoing', 'returned']))
+
+        <div class="card border-0 shadow-sm mb-4">
+            <div class="card-body p-4">
+
+                <h5 class="fw-bold">Invoice Penyewaan</h5>
+
+                <p class="text-muted">
+                    Invoice tersedia untuk transaksi yang sudah dibayar.
+                </p>
+
+                <a href="{{ route('rentals.invoice', $rental) }}"
+                   class="btn btn-success">
+                    Download Invoice PDF
+                </a>
+
+            </div>
+        </div>
+
+    @endif
 
 </div>
 

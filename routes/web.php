@@ -51,7 +51,96 @@ Route::middleware('auth')->group(function () {
     Route::delete('/items/{item}', [ItemController::class, 'destroy'])
         ->name('items.destroy');
 
-    // Kategori
+    // ROUTE PENYEWAAN
+
+    Route::get('/rentals', [RentalController::class, 'index'])
+        ->name('rentals.index');
+
+    Route::get('/rentals/incoming', [RentalController::class, 'incoming'])
+        ->name('rentals.incoming');
+
+    Route::post('/items/{item}/rentals', [RentalController::class, 'store'])
+        ->name('rentals.store');
+
+    Route::get('/rentals/{rental}', [RentalController::class, 'show'])
+        ->name('rentals.show');
+
+    Route::patch('/rentals/{rental}/{action}', [RentalController::class, 'transition'])
+        ->whereIn('action', [
+            'approve',
+            'reject',
+            'cancel',
+            'handover',
+            'return'
+        ])
+        ->name('rentals.transition');
+
+    // Upload bukti pembayaran
+    Route::post('/rentals/{rental}/payment', [PaymentController::class, 'store'])
+        ->name('payments.store');
+
+    // Download bukti pembayaran
+    Route::get('/rentals/{rental}/payment/download', [PaymentController::class, 'download'])
+        ->name('payments.download');
+
+    // Verifikasi pembayaran
+    Route::patch('/rentals/{rental}/payment/{decision}', [PaymentController::class, 'verify'])
+        ->name('payments.verify');
+
+    // Download invoice PDF
+    Route::get('/rentals/{rental}/invoice', [RentalController::class, 'invoice'])
+        ->name('rentals.invoice');
+});
+
+// Detail barang untuk semua pengguna
+Route::get('/items/{item}', [ItemController::class, 'show'])
+    ->name('items.show');
+
+// Authentication
+Auth::routes();
+
+// Dashboard berdasarkan role
+Route::get('/home', [
+    App\Http\Controllers\HomeController::class,
+    'index'
+])->name('home');
+
+
+// ======================================
+// ROUTE KHUSUS ADMIN
+// ======================================
+
+Route::middleware(['auth', 'admin'])->group(function () {
+
+    // Dashboard Admin
+    Route::get('/admin', [AdminController::class, 'dashboard'])
+        ->name('admin.dashboard');
+
+    // Export data penyewaan
+    Route::get('/admin/export', [AdminController::class, 'export'])
+        ->name('admin.export');
+
+    // Pengelolaan pengguna
+    Route::get('/admin/users', [AdminController::class, 'users'])
+        ->name('admin.users');
+
+    // Pengelolaan barang
+    Route::get('/admin/items', [AdminController::class, 'items'])
+        ->name('admin.items');
+
+    // Detail barang admin
+    Route::get('/admin/items/{item}', [AdminController::class, 'showItem'])
+        ->name('admin.items.show');
+
+    // Hapus barang admin
+    Route::delete('/admin/items/{item}', [AdminController::class, 'destroyItem'])
+        ->name('admin.items.destroy');
+
+    // Mengubah status barang admin
+    Route::patch('/admin/items/{item}/status', [AdminController::class, 'updateItemStatus'])
+        ->name('admin.items.status');
+
+    // Pengelolaan kategori
     Route::get('/categories', [CategoryController::class, 'index'])
         ->name('categories.index');
 
@@ -63,78 +152,5 @@ Route::middleware('auth')->group(function () {
 
     Route::delete('/categories/{category}', [CategoryController::class, 'destroy'])
         ->name('categories.destroy');
-
-// ROUTE PENYEWAAN
-
-// Daftar penyewaan saya
-Route::get('/rentals', [RentalController::class, 'index'])
-    ->name('rentals.index');
-
-// Permintaan masuk untuk pemilik
-Route::get('/rentals/incoming', [RentalController::class, 'incoming'])
-    ->name('rentals.incoming');
-
-// Mengajukan sewa barang
-Route::post('/items/{item}/rentals', [RentalController::class, 'store'])
-    ->name('rentals.store');
-
-// Detail penyewaan
-Route::get('/rentals/{rental}', [RentalController::class, 'show'])
-    ->name('rentals.show');
-
-// Perubahan status penyewaan
-Route::patch('/rentals/{rental}/{action}', [RentalController::class, 'transition'])
-    ->whereIn('action', [
-        'approve',
-        'reject',
-        'cancel',
-        'handover',
-        'return'
-    ])
-    ->name('rentals.transition');
-     Route::post(
-        '/rentals/{rental}/payment',
-        [PaymentController::class, 'store']
-    )->name('payments.store');
-
-    // Download bukti pembayaran
-    Route::get(
-        '/rentals/{rental}/payment/download',
-        [PaymentController::class, 'download']
-    )->name('payments.download');
-
-    // Verifikasi pembayaran
-    Route::patch(
-        '/rentals/{rental}/payment/{decision}',
-        [PaymentController::class, 'verify']
-    )->name('payments.verify');
-
-    // Download invoice PDF
-    Route::get(
-        '/rentals/{rental}/invoice',
-        [RentalController::class, 'invoice']
-    )->name('rentals.invoice');
-});
-
-// Detail barang diletakkan setelah route create
-Route::get('/items/{item}', [ItemController::class, 'show'])
-    ->name('items.show');
-
-// Authentication
-Auth::routes();
-
-Route::get('/home', [
-    App\Http\Controllers\HomeController::class,
-    'index'
-])->name('home');
-
-// Dashboard Admin
-Route::middleware(['auth', 'admin'])->group(function () {
-
-    Route::get('/admin', [AdminController::class, 'dashboard'])
-        ->name('admin.dashboard');
-
-    Route::get('/admin/export', [AdminController::class, 'export'])
-        ->name('admin.export');
 
 });

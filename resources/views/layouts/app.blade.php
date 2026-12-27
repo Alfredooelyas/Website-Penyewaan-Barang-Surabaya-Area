@@ -3,11 +3,9 @@
 
 <head>
     <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
 
-    <meta name="viewport"
-          content="width=device-width, initial-scale=1">
-
-    <title>{{ config('app.name') }}</title>
+    <title>{{ config('app.name', 'SewaSekitar') }}</title>
 
     @vite([
         'resources/sass/app.scss',
@@ -18,108 +16,122 @@
 <body
     data-success="{{ session('success') }}"
     data-error="{{ session('error') }}"
+    class="bg-light"
 >
 
-<nav class="navbar navbar-expand-md navbar-dark bg-success">
-
+<nav class="navbar navbar-expand-lg navbar-dark bg-success shadow-sm">
     <div class="container">
 
-        <a class="navbar-brand" href="/">
+        <a class="navbar-brand fw-bold" href="/">
             SewaSekitar
         </a>
 
         <button class="navbar-toggler"
                 type="button"
                 data-bs-toggle="collapse"
-                data-bs-target="#menu">
+                data-bs-target="#menu"
+                aria-controls="menu"
+                aria-expanded="false"
+                aria-label="Toggle navigation">
 
             <span class="navbar-toggler-icon"></span>
-        @auth
-
-    <li class="nav-item">
-        <a class="nav-link" href="{{ route('rentals.index') }}">
-            Sewa Saya
-        </a>
-    </li>
-
-    <li class="nav-item">
-        <a class="nav-link" href="{{ route('rentals.incoming') }}">
-            Permintaan Masuk
-        </a>
-    </li>
-
-@endauth
         </button>
 
-        <div id="menu" class="collapse navbar-collapse">
+        <div class="collapse navbar-collapse" id="menu">
 
-            <ul class="navbar-nav ms-auto">
+            <ul class="navbar-nav ms-auto align-items-lg-center">
 
                 @auth
 
-                    <li class="nav-item">
-                        <a class="nav-link"
-                           href="/my-items">
-                            Barang Saya
-                        </a>
-                    </li>
+                    @if(auth()->user()->isAdmin())
 
-                    <li class="nav-item">
-                        <a class="nav-link"
-                           href="/rentals">
-                            Sewa Saya
-                        </a>
-                    </li>
+                        {{-- MENU ADMIN --}}
+                        <li class="nav-item">
+                            <a class="nav-link" href="{{ route('admin.dashboard') }}">
+                                Dashboard Admin
+                            </a>
+                        </li>
 
-                    <li class="nav-item">
-                        <a class="nav-link"
-                           href="/rentals/incoming">
-                            Permintaan
-                        </a>
-                    </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="{{ route('admin.items') }}">
+                                Daftar Barang
+                            </a>
+                        </li>
 
+                        <li class="nav-item">
+                            <a class="nav-link" href="{{ route('categories.index') }}">
+                                Kategori
+                            </a>
+                        </li>
+                        <li class="nav-item">
+    <a class="nav-link" href="{{ route('admin.users') }}">
+        Pengguna
+    </a>
+</li>
+
+                    @else
+
+                        {{-- MENU USER --}}
+                        <li class="nav-item">
+                            <a class="nav-link" href="{{ route('home') }}">
+                                Dashboard
+                            </a>
+                        </li>
+
+                        <li class="nav-item">
+                            <a class="nav-link" href="{{ route('items.index') }}">
+                                Cari Barang
+                            </a>
+                        </li>
+
+                        <li class="nav-item">
+                            <a class="nav-link" href="{{ route('items.mine') }}">
+                                Barang Saya
+                            </a>
+                        </li>
+
+                        <li class="nav-item">
+                            <a class="nav-link" href="{{ route('rentals.index') }}">
+                                Sewa Saya
+                            </a>
+                        </li>
+
+                        <li class="nav-item">
+                            <a class="nav-link" href="{{ route('rentals.incoming') }}">
+                                Permintaan Masuk
+                            </a>
+                        </li>
+
+                    @endif
+
+                    {{-- MENU PROFIL --}}
                     <li class="nav-item">
-                        <a class="nav-link"
-                           href="{{ route('profile.edit') }}">
+                        <a class="nav-link" href="{{ route('profile.edit') }}">
                             Profil
                         </a>
                     </li>
 
-                    @if(auth()->user()->isAdmin())
-                        <li class="nav-item">
-                            <a class="nav-link"
-                               href="/admin">
-                                Admin
-                            </a>
-                        </li>
-                    @endif
-
-                    <li class="nav-item">
-
-                        <form method="POST"
-                              action="{{ route('logout') }}">
-
+                    {{-- LOGOUT --}}
+                    <li class="nav-item ms-lg-2">
+                        <form method="POST" action="{{ route('logout') }}">
                             @csrf
 
-                            <button class="btn btn-link nav-link">
+                            <button type="submit" class="btn btn-outline-light btn-sm">
                                 Logout
                             </button>
-
                         </form>
-
                     </li>
 
                 @else
 
                     <li class="nav-item">
-                        <a class="nav-link"
-                           href="{{ route('login') }}">
+                        <a class="nav-link" href="{{ route('login') }}">
                             Login
                         </a>
                     </li>
 
                     <li class="nav-item">
-                        <a class="nav-link"
+                        <a class="btn btn-light btn-sm text-success ms-lg-2"
                            href="{{ route('register') }}">
                             Daftar
                         </a>
@@ -132,28 +144,28 @@
     </div>
 </nav>
 
-<main class="container py-4">
+<main class="py-4">
 
-    @if($errors->any())
+    <div class="container">
 
-        <div class="alert alert-danger">
+        @if($errors->any())
+            <div class="alert alert-danger">
+                @foreach($errors->all() as $error)
+                    <div>{{ $error }}</div>
+                @endforeach
+            </div>
+        @endif
 
-            @foreach($errors->all() as $error)
-                <div>{{ $error }}</div>
-            @endforeach
+        @yield('content')
 
-        </div>
-
-    @endif
-
-    @yield('content')
+    </div>
 
 </main>
 
-<footer class="text-center text-muted py-3">
-
-    SDG 12: Konsumsi Bertanggung Jawab
-
+<footer class="text-center text-muted py-4 mt-4">
+    <small>
+        SewaSekitar · SDG 12: Konsumsi dan Produksi yang Bertanggung Jawab
+    </small>
 </footer>
 
 </body>
